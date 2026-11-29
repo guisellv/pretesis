@@ -31,3 +31,11 @@ export function esFechaPasada(fechaInicio: string): boolean {
 
     return inicio.getTime() < ahora.getTime();
 }
+
+// Fecha de hoy en hora local del servidor, formato "YYYY-MM-DD".
+// Se calcula en Node (no con CURRENT_DATE de PostgreSQL) para usar la misma zona horaria que el resto de las fechas.
+export function hoyLocal(): string {
+    const hoy = new Date();
+    const pad = (valor: number) => String(valor).padStart(2, '0');
+    return `${hoy.getFullYear()}-${pad(hoy.getMonth() + 1)}-${pad(hoy.getDate())}`;
+}

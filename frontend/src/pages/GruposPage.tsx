@@ -460,14 +460,19 @@ function DetalleGrupo({ grupo: grupoInicial, usuarioId, onActualizado, onCerrar 
                     <dt>Código del grupo</dt>
                     <dd>
                         {esAdmin ? (
-                            <span className="code-row">
-                                <code className="code-chip">{grupo.codigo_acceso}</code>
-                                {!confirmandoCodigo && (
-                                    <button type="button" className="link-button" onClick={() => setConfirmandoCodigo(true)}>
-                                        Regenerar
-                                    </button>
-                                )}
-                            </span>
+                            <>
+                                <span className="code-row">
+                                    <code className="code-chip">{grupo.codigo_acceso}</code>
+                                    {!confirmandoCodigo && (
+                                        <button type="button" className="link-button" onClick={() => setConfirmandoCodigo(true)}>
+                                            Regenerar
+                                        </button>
+                                    )}
+                                </span>
+                                <small className="code-hint">
+                                    Por seguridad, el código cambia automáticamente todos los días.
+                                </small>
+                            </>
                         ) : '—'}
                     </dd>
                 </div>

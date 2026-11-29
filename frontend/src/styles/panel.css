@@ -1317,6 +1317,13 @@
     gap: 0.6rem;
 }
 
+.code-hint {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--c-malva);
+    font-size: 0.8rem;
+}
+
 .inline-confirm {
     display: grid;
     gap: 0.6rem;

@@ -2,6 +2,7 @@ import { pool } from '../config/database';
 import { Grupo, RolGrupo } from '../entities';
 import { generarCodigoGrupo, largoParaIntento } from '../helpers/codigoGrupo.helper';
 import { ErrorServicio, esViolacionLlaveForanea, esViolacionUnica } from '../helpers/errorServicio.helper';
+import { hoyLocal } from '../helpers/fecha.helper';
 import {
     correosDelGrupo,
     notificarCambioRol,
@@ -37,7 +38,54 @@ export async function obtenerGrupoDelUsuario(grupoId: number, usuarioId: number)
     return result.rows[0];
 }
 
+// Le pone un código nuevo y único al grupo, con la fecha de hoy.
+// - manual (el administrador pulsó "Regenerar"): siempre lo cambia y marca el grupo como modificado.
+// - automático (cambio diario): solo lo cambia si sigue siendo de un día anterior, por si otra
+//   petición ya lo renovó al mismo tiempo; no toca la fecha de modificación del grupo.
+async function asignarCodigoNuevo(grupoId: number, manual: boolean): Promise<void> {
+    const hoy = hoyLocal();
+
+    for (let intento = 0; intento < MAX_INTENTOS_CODIGO; intento++) {
+        const codigo = generarCodigoGrupo(largoParaIntento(intento));
+
+        try {
+            await pool.query(
+                `UPDATE grupos
+                 SET codigo_acceso = $1,
+                     codigo_generado_el = $2,
+                     actualizado_en = CASE WHEN $4::boolean THEN NOW() ELSE actualizado_en END
+                 WHERE id = $3 AND ($4::boolean OR codigo_generado_el < $2::date)`,
+                [codigo, hoy, grupoId, manual]
+            );
+            return;
+        } catch (error) {
+            // Código repetido: se intenta con otro
+            if (esViolacionUnica(error, CONSTRAINT_CODIGO)) continue;
+            throw error;
+        }
+    }
+
+    throw sinCodigoUnico('No se pudo generar un código único. Inténtalo nuevamente');
+}
+
+// El código de acceso de cada grupo cambia todos los días para que no sirva si se filtra.
+// No hay una tarea programada: se renuevan los códigos de días anteriores justo antes de
+// mostrarlos (listarGrupos) y antes de buscar un código para unirse (unirseGrupo).
+// Así un código de ayer nunca funciona, aunque el servidor haya estado apagado a medianoche.
+export async function renovarCodigosVencidos(): Promise<void> {
+    const vencidos = await pool.query<{ id: number }>(
+        'SELECT id FROM grupos WHERE codigo_generado_el < $1::date',
+        [hoyLocal()]
+    );
+
+    for (const { id } of vencidos.rows) {
+        await asignarCodigoNuevo(id, false);
+    }
+}
+
 export async function listarGrupos(usuarioId: number): Promise<GrupoDelUsuario[]> {
+    await renovarCodigosVencidos();
+
     const result = await pool.query<GrupoDelUsuario>(
         `${SELECT_GRUPO} WHERE ug.usuario_id = $1 ORDER BY g.creado_en, g.id`,
         [usuarioId]
@@ -60,10 +108,10 @@ export async function crearGrupo(nombre: string, usuarioId: number): Promise<Gru
                 await client.query('BEGIN');
 
                 const result = await client.query<Pick<Grupo, 'id'>>(
-                    `INSERT INTO grupos (nombre, codigo_acceso)
-                     VALUES ($1, $2)
+                    `INSERT INTO grupos (nombre, codigo_acceso, codigo_generado_el)
+                     VALUES ($1, $2, $3)
                      RETURNING id`,
-                    [nombre, codigo]
+                    [nombre, codigo, hoyLocal()]
                 );
 
                 await client.query(
@@ -92,6 +140,9 @@ export async function crearGrupo(nombre: string, usuarioId: number): Promise<Gru
 }
 
 export async function unirseGrupo(codigoAcceso: string, usuarioId: number): Promise<GrupoDelUsuario> {
+    // Si el código es de un día anterior, aquí se reemplaza y la búsqueda de abajo ya no lo encuentra
+    await renovarCodigosVencidos();
+
     const grupoResult = await pool.query<Pick<Grupo, 'id'>>(
         'SELECT id FROM grupos WHERE codigo_acceso = $1',
         [codigoAcceso]
@@ -186,26 +237,11 @@ export async function quitarIntegrante(grupoId: number, usuarioId: number, actor
     return obtenerGrupoDelUsuario(grupoId, actorId);
 }
 
-// El código anterior deja de funcionar
+// Regeneración manual del administrador: el código anterior deja de funcionar de inmediato.
+// El nuevo código dura hasta el final del día, igual que el automático.
 export async function regenerarCodigo(grupoId: number, actorId: number): Promise<GrupoDelUsuario> {
-    for (let intento = 0; intento < MAX_INTENTOS_CODIGO; intento++) {
-        const codigo = generarCodigoGrupo(largoParaIntento(intento));
-
-        try {
-            await pool.query(
-                'UPDATE grupos SET codigo_acceso = $1, actualizado_en = NOW() WHERE id = $2',
-                [codigo, grupoId]
-            );
-
-            return obtenerGrupoDelUsuario(grupoId, actorId);
-        } catch (error) {
-            // Código repetido: se intenta con otro
-            if (esViolacionUnica(error, CONSTRAINT_CODIGO)) continue;
-            throw error;
-        }
-    }
-
-    throw sinCodigoUnico('No se pudo generar un código único. Inténtalo nuevamente');
+    await asignarCodigoNuevo(grupoId, true);
+    return obtenerGrupoDelUsuario(grupoId, actorId);
 }
 
 export async function listarIntegrantes(grupoId: number): Promise<Integrante[]> {
