@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Calendar } from '../components/Calendar';
 import { ConfirmModal } from '../components/Modal';
 import { FiltroSelect, FiltrosTabla } from '../components/FiltrosTabla';
+import { IconoEliminar, IconoModificar, IconoVer } from '../components/IconosAcciones';
 import type { ModoReunion } from '../components/ReunionModal';
 import type { Grupo } from '../services/groups.service';
 import { eliminarReunion, type ReunionConGrupo } from '../services/meetings.service';
@@ -263,23 +264,25 @@ export default function ReunionesPage({
                                         </td>
                                         <td className="col-actions">
                                             <div className="row-actions">
-                                                <button type="button" className="link-button" onClick={() => onAbrir(reunion, 'ver')}>
-                                                    Ver
+                                                <button type="button" className="link-button is-icon" title="Ver" aria-label="Ver" onClick={() => onAbrir(reunion, 'ver')}>
+                                                    <IconoVer />
                                                 </button>
                                                 {esAdmin && (
                                                     <>
-                                                        <button type="button" className="link-button" onClick={() => onAbrir(reunion, 'editar')}>
-                                                            Modificar
+                                                        <button type="button" className="link-button is-icon" title="Modificar" aria-label="Modificar" onClick={() => onAbrir(reunion, 'editar')}>
+                                                            <IconoModificar />
                                                         </button>
                                                         <button
                                                             type="button"
-                                                            className="link-button is-danger"
+                                                            className="link-button is-icon is-danger"
+                                                            title="Eliminar"
+                                                            aria-label="Eliminar"
                                                             onClick={() => {
                                                                 setErrorEliminar('');
                                                                 setPorEliminar(reunion);
                                                             }}
                                                         >
-                                                            Eliminar
+                                                            <IconoEliminar />
                                                         </button>
                                                     </>
                                                 )}

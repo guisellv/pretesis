@@ -343,6 +343,14 @@
     color: var(--c-oscuro);
 }
 
+/* Botones de las tablas que muestran solo un ícono (Ver / Modificar / Eliminar) */
+.link-button.is-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem;
+}
+
 .link-button.is-danger {
     color: var(--c-peligro);
 }
