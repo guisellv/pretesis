@@ -38,7 +38,6 @@ export async function registrarUsuario({ nombre, correo, clave }: RegistroDatos)
     return usuario;
 }
 
-// No avisa si el correo no existe, para no revelar qué cuentas hay registradas
 export async function solicitarRecuperacion(correo: string): Promise<void> {
     const result = await pool.query<Pick<Usuario, 'id' | 'email'>>('SELECT id, email FROM users WHERE email = $1', [correo]);
     const usuario = result.rows[0];
@@ -94,7 +93,6 @@ export async function iniciarSesion({ correo, clave }: LoginDatos) {
     const result = await pool.query<Usuario>('SELECT * FROM users WHERE email = $1', [correo]);
     const usuario = result.rows[0];
 
-    // Mismo mensaje si no existe el correo o si la clave es incorrecta
     if (!usuario || !(await comparePassword(clave, usuario.clave))) {
         throw new ErrorServicio(401, 'Correo o contraseña incorrectos');
     }

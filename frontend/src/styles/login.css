@@ -158,7 +158,6 @@
     outline-offset: 1px;
 }
 
-/* Oculta el ojo nativo de Edge para que no aparezcan dos */
 .password-field input::-ms-reveal,
 .password-field input::-ms-clear {
     display: none;

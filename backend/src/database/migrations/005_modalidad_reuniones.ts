@@ -1,6 +1,5 @@
 import { Migracion } from './tipos';
 
-// Modalidad de la reunión: online (plataforma + enlace) o presencial (dirección)
 export const migracion: Migracion = {
     nombre: '005_modalidad_reuniones',
     up: `

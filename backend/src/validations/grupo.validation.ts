@@ -8,7 +8,6 @@ export const crearGrupoSchema = z.object({
     ),
 });
 
-// Modificar el grupo: por ahora solo se puede cambiar el nombre
 export const actualizarGrupoSchema = crearGrupoSchema;
 
 export const unirseGrupoSchema = z.object({
@@ -24,7 +23,6 @@ export const integranteParamsSchema = z.object({
     usuarioId: idSchema('El grupo y el integrante son obligatorios'),
 });
 
-// El rol de Administrador no se asigna: lo tiene solo quien creó el grupo
 export const actualizarRolSchema = z.object({
     rol: z.enum(['Integrante', 'Secretaria'], { error: 'El rol debe ser Integrante o Secretaria' }),
 });

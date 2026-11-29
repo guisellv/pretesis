@@ -6,7 +6,7 @@ export type Grupo = {
     codigo_acceso: string;
     creado_en: string;
     actualizado_en: string;
-    rol: string; // rol del usuario con sesión en este grupo
+    rol: string;
     cantidad_integrantes: number;
 };
 
@@ -22,7 +22,6 @@ type ListarGruposResponse = {
     grupos: Grupo[];
 };
 
-// El código de acceso lo genera el backend
 export async function crearGrupo(nombre: string) {
     const { data } = await api.post<CrearGrupoResponse>('/grupos', { nombre });
 
@@ -83,19 +82,16 @@ export async function eliminarGrupo(grupoId: number) {
     await api.delete(`/grupos/${grupoId}`);
 }
 
-// El integrante sale del grupo (el administrador no puede salir)
 export async function salirDelGrupo(grupoId: number) {
     await api.post(`/grupos/${grupoId}/salir`);
 }
 
-// El administrador quita a un integrante. Devuelve el grupo con la cantidad de integrantes actualizada.
 export async function quitarIntegrante(grupoId: number, usuarioId: number) {
     const { data } = await api.delete<{ grupo: Grupo }>(`/grupos/${grupoId}/integrantes/${usuarioId}`);
 
     return data.grupo;
 }
 
-// Genera un nuevo código de acceso; el anterior deja de funcionar
 export async function regenerarCodigo(grupoId: number) {
     const { data } = await api.post<{ grupo: Grupo }>(`/grupos/${grupoId}/codigo`);
 

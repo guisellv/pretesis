@@ -3,19 +3,15 @@ import { RolGrupo } from '../entities';
 import { verificarToken } from '../helpers/jwt.helper';
 
 export interface AuthenticatedRequest extends Request {
-    // Lo completa requireAuth
     user?: {
         id: number;
     };
-    // Lo completan requireMiembro / requireAdmin / requireEditorFormulario
     grupo?: {
         id: number;
         rol: RolGrupo;
     };
 }
 
-// Exige un token JWT válido en el header "Authorization: Bearer <token>".
-// Se usa en todas las rutas de /api/grupos, /api/reuniones y /api/usuarios (ver routes/).
 export function requireAuth(
     req: AuthenticatedRequest,
     res: Response,

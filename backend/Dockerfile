@@ -1,4 +1,3 @@
-
 FROM node:22-alpine AS build
 WORKDIR /app
 
@@ -8,7 +7,6 @@ RUN npm ci
 COPY tsconfig.json ./
 COPY src ./src
 RUN npm run build
-
 
 FROM node:22-alpine
 WORKDIR /app
@@ -20,7 +18,6 @@ RUN npm ci --omit=dev
 
 COPY --from=build /app/dist ./dist
 
-# No ejecutar como root
 USER node
 
 EXPOSE 3001

@@ -14,10 +14,8 @@ const router = Router();
 
 router.use(requireAuth);
 
-// Cualquier usuario con sesión: sus propios datos (nombre, correo y rol del sistema)
 router.get('/yo', obtenerUsuarioActual);
 
-// El resto solo el administrador del sistema
 router.use(requireAdminSistema);
 
 router.get('/', listarUsuarios);

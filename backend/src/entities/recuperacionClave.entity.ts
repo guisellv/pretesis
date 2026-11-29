@@ -1,4 +1,3 @@
-// Tabla: recuperacion_clave (códigos para restablecer la contraseña)
 export interface RecuperacionClave {
     id: number;
     usuario_id: number;

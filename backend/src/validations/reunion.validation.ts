@@ -3,7 +3,6 @@ import { MODALIDADES_REUNION } from '../entities';
 import { esFechaValida } from '../helpers/fecha.helper';
 import { idSchema, textoOpcional, tituloSchema } from './comun.validation';
 
-// Las fechas llegan como "YYYY-MM-DDTHH:MM" en hora local (sin zona horaria)
 function fechaSchema(campo: string) {
     return z
         .string({ error: `${campo} es obligatoria` })
@@ -25,7 +24,6 @@ const camposReunion = {
     plataforma: textoOpcional(),
     enlace: textoOpcional(),
     direccion: textoOpcional(),
-    // true cuando el usuario ya vio el aviso de choque de horario y decidió guardar igual
     confirmar_choque: z.boolean().optional().default(false),
 };
 
@@ -40,7 +38,6 @@ function enlaceValido(enlace: string): boolean {
     }
 }
 
-// Reglas que dependen de más de un campo
 function validarReglas(datos: CamposReunion, ctx: z.RefinementCtx) {
     if (datos.modalidad === 'online') {
         if (!datos.plataforma || !datos.enlace) {
@@ -59,7 +56,6 @@ function validarReglas(datos: CamposReunion, ctx: z.RefinementCtx) {
     }
 }
 
-// Deja solo los datos que corresponden a la modalidad
 function normalizar<T extends CamposReunion>(datos: T) {
     const online = datos.modalidad === 'online';
 

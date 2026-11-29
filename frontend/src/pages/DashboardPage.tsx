@@ -25,7 +25,6 @@ export default function DashboardPage({ nombreUsuario, usuarioId, onLogout }: Da
     const [reuniones, setReuniones] = useState<ReunionConGrupo[]>([]);
     const [errorReuniones, setErrorReuniones] = useState('');
     const [reunionAbierta, setReunionAbierta] = useState<ReunionAbierta | null>(null);
-    // Grupo elegido en la sección Reuniones (se mantiene al cambiar de sección)
     const [grupoReunionesId, setGrupoReunionesId] = useState<number | null>(null);
 
     const cargarReuniones = useCallback(() => {
@@ -51,7 +50,6 @@ export default function DashboardPage({ nombreUsuario, usuarioId, onLogout }: Da
             .catch(() => setEsAdminSistema(false));
     }, [usuarioId, cargarReuniones]);
 
-    // Si el grupo elegido ya no existe (se eliminó o aún no se elige), se usa el primero
     const grupoReuniones = grupos.find((grupo) => grupo.id === grupoReunionesId) ?? grupos[0] ?? null;
 
     const abrirReunion = (reunion: ReunionConGrupo, modo: ModoReunion) => setReunionAbierta({ reunion, modo });
@@ -65,7 +63,7 @@ export default function DashboardPage({ nombreUsuario, usuarioId, onLogout }: Da
             return lista.sort((a, b) => a.fecha_inicio.localeCompare(b.fecha_inicio));
         });
         setReunionAbierta(null);
-        cargarReuniones(); // si cambió la fecha, el backend reinicia las confirmaciones de asistencia
+        cargarReuniones();
     };
 
     const asistenciaCambiada = (reunionId: number, estado: EstadoAsistencia, confirmados: number) => {
@@ -112,11 +110,11 @@ export default function DashboardPage({ nombreUsuario, usuarioId, onLogout }: Da
                         usuarioId={usuarioId}
                         onAgregado={(grupo) => {
                             setGrupos((actuales) => [...actuales, grupo]);
-                            cargarReuniones(); // al unirse a un grupo aparecen sus reuniones
+                            cargarReuniones();
                         }}
                         onActualizado={(grupo) => {
                             setGrupos((actuales) => actuales.map((item) => (item.id === grupo.id ? grupo : item)));
-                            cargarReuniones(); // cambia el nombre del grupo en las reuniones
+                            cargarReuniones();
                         }}
                         onEliminado={(grupoId) => {
                             setGrupos((actuales) => actuales.filter((item) => item.id !== grupoId));

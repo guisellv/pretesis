@@ -116,7 +116,6 @@ export default function UsuariosPage({ usuarioActualId }: UsuariosPageProps) {
         }
     };
 
-    // El número (#) se asigna antes de filtrar, así un usuario mantiene su número al buscar
     const numerados = usuarios.map((usuario, indice) => ({ usuario, numero: indice + 1 }));
     const filtrados = numerados.filter(({ usuario }) => (
         coincideBusqueda(filtros.busqueda, usuario.nombre, usuario.correo)

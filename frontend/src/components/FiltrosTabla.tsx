@@ -4,14 +4,13 @@ type FiltrosTablaProps = {
     busqueda: string;
     onBusqueda: (valor: string) => void;
     placeholder: string;
-    total: number; // filas sin filtrar
-    visibles: number; // filas que quedan con los filtros
+    total: number;
+    visibles: number;
     hayFiltros: boolean;
     onLimpiar: () => void;
-    children?: ReactNode; // selects extra (FiltroSelect)
+    children?: ReactNode;
 };
 
-// Barra de búsqueda y filtros que va arriba de cada tabla
 export function FiltrosTabla({
     busqueda,
     onBusqueda,

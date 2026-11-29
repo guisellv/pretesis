@@ -23,14 +23,12 @@ import {
 
 const router = Router();
 
-// Todas las rutas de grupos requieren haber iniciado sesión
 router.use(requireAuth);
 
 router.get('/', listarGrupos);
 router.post('/', validar({ body: crearGrupoSchema }), crearGrupo);
 router.post('/unirse', validar({ body: unirseGrupoSchema }), unirseGrupo);
 
-// Modificar y eliminar el grupo: solo su administrador
 router.put(
     '/:grupoId',
     validar({ params: grupoParamsSchema, body: actualizarGrupoSchema }),
@@ -38,9 +36,7 @@ router.put(
     actualizarGrupo
 );
 router.delete('/:grupoId', validar({ params: grupoParamsSchema }), requireAdmin, eliminarGrupo);
-// Nuevo código de acceso (el anterior deja de funcionar): solo el administrador
 router.post('/:grupoId/codigo', validar({ params: grupoParamsSchema }), requireAdmin, regenerarCodigo);
-// Salir del grupo: cualquier integrante menos el administrador
 router.post('/:grupoId/salir', validar({ params: grupoParamsSchema }), requireMiembro, salirDelGrupo);
 
 router.get(
@@ -56,7 +52,6 @@ router.put(
     actualizarRolIntegrante
 );
 
-// Quitar a un integrante del grupo: solo el administrador
 router.delete(
     '/:grupoId/integrantes/:usuarioId',
     validar({ params: integranteParamsSchema }),

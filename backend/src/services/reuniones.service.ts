@@ -9,7 +9,6 @@ const COLUMNAS_REUNION = 'id, grupo_id, titulo, descripcion, fecha_inicio, modal
 
 type ReunionDelUsuario = Reunion & { grupo_nombre: string; rol: string; mi_asistencia: string | null; confirmados: number };
 
-// Reuniones del mismo grupo que empiezan a menos de 1 hora (antes o después) de `inicio`
 async function buscarChoques(grupoId: number, inicio: string, excluirId: number | null) {
     const result = await pool.query<Pick<Reunion, 'id' | 'titulo' | 'fecha_inicio'>>(
         `SELECT id, titulo, fecha_inicio
@@ -25,7 +24,6 @@ async function buscarChoques(grupoId: number, inicio: string, excluirId: number 
     return result.rows;
 }
 
-// Si hay choques se responde 409 con la lista, para que el frontend pregunte si se guarda igual (confirmar_choque)
 async function verificarChoques(grupoId: number, inicio: string, excluirId: number | null): Promise<void> {
     const choques = await buscarChoques(grupoId, inicio, excluirId);
 
@@ -46,13 +44,10 @@ export async function listarReuniones(grupoId: number): Promise<Reunion[]> {
     return result.rows;
 }
 
-// Reuniones de todos los grupos del usuario, con el nombre del grupo y su rol en él
-// (para la tabla de Reuniones y el calendario de Inicio)
 export async function listarMisReuniones(usuarioId: number): Promise<ReunionDelUsuario[]> {
     const result = await pool.query<ReunionDelUsuario>(
         `SELECT ${COLUMNAS_REUNION.split(', ').map((columna) => `r.${columna}`).join(', ')},
                 g.nombre AS grupo_nombre, ug.rol,
-                -- El administrador organiza las reuniones de su grupo: siempre cuenta como que asistirá
                 CASE WHEN LOWER(ug.rol) = 'administrador' THEN 'asistire'
                      ELSE (SELECT a.estado FROM asistencias a
                            WHERE a.reunion_id = r.id AND a.usuario_id = $1)
@@ -96,6 +91,12 @@ export async function crearReunion(grupoId: number, datos: CrearReunionDatos, ac
     return result.rows[0];
 }
 
+function verificarQueNoPaso(fechaInicio: Date, accion: 'modificar' | 'eliminar'): void {
+    if (new Date(fechaInicio).getTime() < Date.now()) {
+        throw new ErrorServicio(400, `La reunión ya pasó, ya no se puede ${accion}. Solo puedes editar su formulario.`);
+    }
+}
+
 export async function actualizarReunion(
     reunionId: number,
     grupoId: number,
@@ -108,7 +109,8 @@ export async function actualizarReunion(
     );
     const { misma_fecha, ...anterior } = reunion.rows[0];
 
-    // Si no se movió la fecha, se permite editar una reunión que ya pasó (ej. corregir el título)
+    verificarQueNoPaso(anterior.fecha_inicio, 'modificar');
+
     if (!misma_fecha) {
         if (esFechaPasada(datos.fecha_inicio)) {
             throw new ErrorServicio(400, 'No puedes mover la reunión a una fecha u hora que ya pasó');
@@ -132,7 +134,6 @@ export async function actualizarReunion(
         ]
     );
 
-    // Si cambió la fecha, las confirmaciones anteriores ya no sirven: cada integrante vuelve a confirmar
     if (!misma_fecha) {
         await pool.query('DELETE FROM asistencias WHERE reunion_id = $1', [reunionId]);
     }
@@ -143,6 +144,9 @@ export async function actualizarReunion(
 }
 
 export async function eliminarReunion(reunionId: number, actorId: number): Promise<void> {
+    const reunion = await pool.query<Pick<Reunion, 'fecha_inicio'>>('SELECT fecha_inicio FROM reuniones WHERE id = $1', [reunionId]);
+    if (reunion.rows[0]) verificarQueNoPaso(reunion.rows[0].fecha_inicio, 'eliminar');
+
     const result = await pool.query<Reunion>(
         `DELETE FROM reuniones WHERE id = $1 RETURNING ${COLUMNAS_REUNION}`,
         [reunionId]

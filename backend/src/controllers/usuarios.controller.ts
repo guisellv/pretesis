@@ -4,10 +4,6 @@ import { AuthenticatedRequest } from '../middleware';
 import * as usuariosService from '../services/usuarios.service';
 import { ActualizarUsuarioDatos, CrearUsuarioDatos } from '../validations';
 
-// Gestión de usuarios: solo el administrador del sistema (ver requireAdminSistema).
-// La lógica está en src/services/usuarios.service.ts
-
-// Datos del usuario con sesión iniciada (cualquier usuario). El frontend lo usa para saber si mostrar "Usuarios".
 export async function obtenerUsuarioActual(req: AuthenticatedRequest, res: Response): Promise<any> {
     try {
         const usuario = await usuariosService.obtenerUsuario(req.user!.id);

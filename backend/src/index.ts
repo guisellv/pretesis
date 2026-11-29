@@ -8,7 +8,6 @@ async function iniciarServidor() {
         await pool.query('SELECT NOW() AS current_time');
         console.log('Conexión a PostgreSQL exitosa');
 
-        // La creación y cambios de tablas viven en src/database/migrations
         await ejecutarMigraciones();
 
         app.listen(PORT, () => {

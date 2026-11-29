@@ -26,7 +26,6 @@ export function AsistenciaReunion({ reunion, onCambio }: AsistenciaReunionProps)
     const [verLista, setVerLista] = useState(false);
     const [error, setError] = useState('');
     const yaComenzo = new Date(reunion.fecha_inicio).getTime() < Date.now();
-    // El administrador del grupo es quien crea las reuniones: ya cuenta como que asistirá y no confirma
     const organiza = esRolAdministrador(reunion.rol);
 
     useEffect(() => {

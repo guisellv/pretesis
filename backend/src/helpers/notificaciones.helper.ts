@@ -3,10 +3,6 @@ import { APP_URL } from '../config/configEnv';
 import { Reunion } from '../entities';
 import { enviarCorreo } from './mail.helper';
 
-// Notificaciones por correo cuando se crea, modifica o elimina algo.
-// Se envían en segundo plano: si el correo falla, la acción del usuario igual se completa
-// (el error solo queda en la consola del backend). Quien hizo el cambio no recibe el aviso.
-
 type Fila = [etiqueta: string, valor: string];
 
 function enSegundoPlano(descripcion: string, tarea: () => Promise<void>): void {
@@ -29,7 +25,6 @@ function formatoFecha(fecha: Date | string): string {
     return `${pad(valor.getDate())}/${pad(valor.getMonth() + 1)}/${valor.getFullYear()} a las ${pad(valor.getHours())}:${pad(valor.getMinutes())} hrs.`;
 }
 
-// Arma el texto plano y el HTML de un aviso con el mismo contenido
 function armarCorreo(titulo: string, parrafos: string[], filas: Fila[] = []) {
     const pie = 'Este es un aviso automático de Agenda Comunitaria. No respondas a este correo.';
     const enlace = APP_URL ? `Ingresa a la agenda: ${APP_URL}` : '';
@@ -72,8 +67,6 @@ ${boton}
     return { texto, html };
 }
 
-// ---------- Consultas de apoyo ----------
-
 async function nombreUsuario(usuarioId: number): Promise<string> {
     const result = await pool.query<{ nombre: string }>('SELECT "nombreCompleto" AS nombre FROM users WHERE id = $1', [usuarioId]);
     return result.rows[0]?.nombre ?? 'Un usuario';
@@ -84,8 +77,6 @@ async function nombreGrupo(grupoId: number): Promise<string> {
     return result.rows[0]?.nombre ?? 'el grupo';
 }
 
-// Correos de los integrantes del grupo, sin incluir a quien hizo el cambio.
-// Se exporta para poder leerlos antes de eliminar el grupo.
 export async function correosDelGrupo(grupoId: number, excluirUsuarioId: number, soloAdministradores = false): Promise<string[]> {
     const result = await pool.query<{ email: string }>(
         `SELECT u.email
@@ -118,7 +109,6 @@ function filasReunion(reunion: Reunion): Fila[] {
     return filas;
 }
 
-// Lista legible de lo que cambió entre la versión anterior y la nueva de una reunión
 function cambiosReunion(anterior: Reunion, nueva: Reunion): string[] {
     const cambios: string[] = [];
     const lugar = (reunion: Reunion) => (reunion.modalidad === 'online' ? reunion.plataforma : reunion.direccion) ?? '';
@@ -135,8 +125,6 @@ function cambiosReunion(anterior: Reunion, nueva: Reunion): string[] {
 
     return cambios;
 }
-
-// ---------- Reuniones ----------
 
 export function notificarReunionCreada(reunion: Reunion, actorId: number): void {
     enSegundoPlano('reunión creada', async () => {
@@ -158,7 +146,7 @@ export function notificarReunionCreada(reunion: Reunion, actorId: number): void 
 
 export function notificarReunionModificada(anterior: Reunion, nueva: Reunion, actorId: number): void {
     const cambios = cambiosReunion(anterior, nueva);
-    if (cambios.length === 0) return; // se guardó sin cambios
+    if (cambios.length === 0) return;
     const cambioFecha = new Date(anterior.fecha_inicio).getTime() !== new Date(nueva.fecha_inicio).getTime();
 
     enSegundoPlano('reunión modificada', async () => {
@@ -222,8 +210,6 @@ export function notificarActaGuardada(reunionId: number, creada: boolean, actorI
     });
 }
 
-// ---------- Grupos ----------
-
 export function notificarGrupoRenombrado(grupoId: number, nombreAnterior: string, nombreNuevo: string, actorId: number): void {
     if (nombreAnterior === nombreNuevo) return;
 
@@ -239,7 +225,6 @@ export function notificarGrupoRenombrado(grupoId: number, nombreAnterior: string
     });
 }
 
-// Los correos se leen ANTES de eliminar el grupo (después ya no existen sus integrantes)
 export function notificarGrupoEliminado(nombre: string, para: string[], actorId: number): void {
     enSegundoPlano('grupo eliminado', async () => {
         const actor = await nombreUsuario(actorId);
@@ -253,7 +238,6 @@ export function notificarGrupoEliminado(nombre: string, para: string[], actorId:
     });
 }
 
-// Aviso a los administradores del grupo
 export function notificarNuevoIntegrante(grupoId: number, nuevoUsuarioId: number): void {
     enSegundoPlano('nuevo integrante', async () => {
         const [para, nuevo, grupo] = await Promise.all([
@@ -271,7 +255,6 @@ export function notificarNuevoIntegrante(grupoId: number, nuevoUsuarioId: number
     });
 }
 
-// Aviso a los administradores cuando alguien sale del grupo
 export function notificarIntegranteSalio(grupoId: number, usuarioId: number): void {
     enSegundoPlano('integrante salió', async () => {
         const [para, nombre, grupo] = await Promise.all([
@@ -289,7 +272,6 @@ export function notificarIntegranteSalio(grupoId: number, usuarioId: number): vo
     });
 }
 
-// Aviso al integrante que el administrador quitó del grupo
 export function notificarIntegranteQuitado(grupoId: number, usuarioId: number, actorId: number): void {
     enSegundoPlano('integrante quitado', async () => {
         const [correo, actor, grupo] = await Promise.all([
@@ -310,7 +292,6 @@ export function notificarIntegranteQuitado(grupoId: number, usuarioId: number, a
     });
 }
 
-// Aviso al integrante cuyo rol cambió
 export function notificarCambioRol(grupoId: number, usuarioId: number, rol: string, actorId: number): void {
     enSegundoPlano('cambio de rol', async () => {
         const [correo, actor, grupo] = await Promise.all([
@@ -328,13 +309,10 @@ export function notificarCambioRol(grupoId: number, usuarioId: number, rol: stri
     });
 }
 
-// ---------- Cuentas de usuario ----------
-
 type DatosCuenta = { nombre: string; correo: string; rol: string };
 
 const nombreRolSistema = (rol: string) => (rol === 'admin' ? 'Administrador del sistema' : 'Usuario');
 
-// Registro propio (actorId null) o cuenta creada por el administrador del sistema
 export function notificarCuentaCreada(cuenta: DatosCuenta, actorId: number | null): void {
     enSegundoPlano('cuenta creada', async () => {
         const parrafos = actorId === null
@@ -379,7 +357,6 @@ export function notificarCuentaModificada(
             [['Nombre', nueva.nombre], ['Correo', nueva.correo], ['Tipo de cuenta', nombreRolSistema(nueva.rol)]]
         );
 
-        // Si cambió el correo, se avisa también al anterior
         await enviarCorreo({ para: [nueva.correo, anterior.correo], asunto: 'Tu cuenta fue modificada', texto, html });
     });
 }

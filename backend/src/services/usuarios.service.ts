@@ -4,8 +4,6 @@ import { ErrorServicio, esViolacionUnica } from '../helpers/errorServicio.helper
 import { notificarCuentaCreada, notificarCuentaEliminada, notificarCuentaModificada } from '../helpers/notificaciones.helper';
 import { ActualizarUsuarioDatos, CrearUsuarioDatos } from '../validations';
 
-// Gestión de usuarios. Nunca se devuelve el hash de la contraseña.
-
 type UsuarioPublico = {
     id: number;
     nombre: string;
@@ -40,7 +38,6 @@ export async function listarUsuarios(): Promise<UsuarioPublico[]> {
     return result.rows;
 }
 
-// Datos del usuario y los grupos a los que pertenece con su rol en cada uno
 export async function obtenerUsuarioConGrupos(id: number) {
     const usuario = await obtenerUsuario(id);
 
@@ -79,7 +76,6 @@ export async function crearUsuario({ nombre, correo, clave, rol }: CrearUsuarioD
 }
 
 export async function actualizarUsuario(id: number, { nombre, correo, rol, clave }: ActualizarUsuarioDatos, actorId: number) {
-    // Evita que el administrador se quite a sí mismo el permiso y nadie pueda gestionar usuarios
     if (id === actorId && rol !== 'admin') {
         throw new ErrorServicio(400, 'No puedes quitarte a ti mismo el rol de administrador');
     }
@@ -114,7 +110,6 @@ export async function eliminarUsuario(id: number, actorId: number): Promise<void
         throw new ErrorServicio(400, 'No puedes eliminar tu propia cuenta');
     }
 
-    // Si el usuario administra algún grupo, ese grupo quedaría sin administrador
     const administra = await pool.query<{ nombre: string }>(
         `SELECT g.nombre
          FROM usuarios_grupos ug

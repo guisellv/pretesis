@@ -1,4 +1,3 @@
-// Tabla: reuniones
 export const MODALIDADES_REUNION = ['online', 'presencial'] as const;
 
 export type ModalidadReunion = (typeof MODALIDADES_REUNION)[number];
@@ -10,7 +9,7 @@ export interface Reunion {
     descripcion: string;
     fecha_inicio: Date;
     modalidad: ModalidadReunion;
-    plataforma: string | null; // solo online
-    enlace: string | null; // solo online
-    direccion: string | null; // solo presencial
+    plataforma: string | null;
+    enlace: string | null;
+    direccion: string | null;
 }

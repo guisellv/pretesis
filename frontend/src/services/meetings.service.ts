@@ -7,26 +7,23 @@ export type Reunion = {
     descripcion: string;
     fecha_inicio: string;
     modalidad: Modalidad;
-    plataforma: string | null; // solo online
-    enlace: string | null; // solo online
-    direccion: string | null; // solo presencial
+    plataforma: string | null;
+    enlace: string | null;
+    direccion: string | null;
 };
 
 export type Modalidad = 'online' | 'presencial';
 
-// Reunión con el nombre del grupo, el rol del usuario en ese grupo y la asistencia (GET /reuniones/mias)
 export type ReunionConGrupo = Reunion & {
     grupo_nombre: string;
     rol: string;
-    mi_asistencia: EstadoAsistencia | null; // lo que respondió el usuario con sesión
-    confirmados: number; // integrantes que dijeron que asistirán
+    mi_asistencia: EstadoAsistencia | null;
+    confirmados: number;
 };
 
-// Reunión del grupo con la que se cruza el horario (respuesta 409 del backend)
 export type ChoqueReunion = Pick<Reunion, 'id' | 'titulo' | 'fecha_inicio'>;
 
 type OpcionesGuardado = {
-    // true = guardar aunque el horario choque con otra reunión
     confirmarChoque?: boolean;
 };
 
@@ -40,7 +37,6 @@ export async function listarReuniones(grupoId: number, usuarioId: number) {
     return data.reuniones;
 }
 
-// Reuniones de todos los grupos a los que pertenece el usuario
 export async function listarMisReuniones() {
     const { data } = await api.get<{ reuniones: ReunionConGrupo[] }>('/reuniones/mias');
     return data.reuniones;
@@ -84,7 +80,7 @@ export type CambioFormulario = {
     fecha: string;
     usuario_id: number | null;
     usuario_nombre: string;
-    contenido: string; // texto del formulario tal como quedó en este cambio
+    contenido: string;
 };
 
 type FormularioActaResponse = {
@@ -109,7 +105,6 @@ export async function eliminarReunion(id: number, usuarioId: number) {
 }
 export type EstadoAsistencia = 'asistire' | 'no_asistire';
 
-// Integrante del grupo con su respuesta (null = todavía no responde)
 export type AsistenciaIntegrante = {
     id: number;
     nombre: string;

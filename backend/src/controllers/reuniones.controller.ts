@@ -4,9 +4,6 @@ import { AuthenticatedRequest } from '../middleware';
 import * as reunionesService from '../services/reuniones.service';
 import { ActualizarReunionDatos, CrearReunionDatos } from '../validations';
 
-// Los datos que llegan ya están validados por src/validations/reunion.validation.ts
-// y los permisos por requireMiembro / requireAdmin (ver routes/reuniones.routes.ts).
-// La lógica está en src/services/reuniones.service.ts
 
 export async function listarReuniones(req: AuthenticatedRequest, res: Response): Promise<any> {
     try {

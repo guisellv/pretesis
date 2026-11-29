@@ -19,7 +19,6 @@ const CONSTRAINT_CODIGO = 'grupos_codigo_acceso_key';
 type GrupoDelUsuario = Grupo & { rol: RolGrupo; cantidad_integrantes: number };
 type Integrante = { id: number; nombre: string; rol: RolGrupo };
 
-// Datos de un grupo tal como se muestran en la tabla de grupos (incluye el rol del usuario y la cantidad de integrantes)
 const SELECT_GRUPO = `
     SELECT g.id, g.nombre, g.codigo_acceso, g.creado_en, g.actualizado_en, ug.rol,
            (SELECT COUNT(*)::int FROM usuarios_grupos x WHERE x.grupo_id = g.id) AS cantidad_integrantes
@@ -38,10 +37,6 @@ export async function obtenerGrupoDelUsuario(grupoId: number, usuarioId: number)
     return result.rows[0];
 }
 
-// Le pone un código nuevo y único al grupo, con la fecha de hoy.
-// - manual (el administrador pulsó "Regenerar"): siempre lo cambia y marca el grupo como modificado.
-// - automático (cambio diario): solo lo cambia si sigue siendo de un día anterior, por si otra
-//   petición ya lo renovó al mismo tiempo; no toca la fecha de modificación del grupo.
 async function asignarCodigoNuevo(grupoId: number, manual: boolean): Promise<void> {
     const hoy = hoyLocal();
 
@@ -59,7 +54,6 @@ async function asignarCodigoNuevo(grupoId: number, manual: boolean): Promise<voi
             );
             return;
         } catch (error) {
-            // Código repetido: se intenta con otro
             if (esViolacionUnica(error, CONSTRAINT_CODIGO)) continue;
             throw error;
         }
@@ -68,10 +62,6 @@ async function asignarCodigoNuevo(grupoId: number, manual: boolean): Promise<voi
     throw sinCodigoUnico('No se pudo generar un código único. Inténtalo nuevamente');
 }
 
-// El código de acceso de cada grupo cambia todos los días para que no sirva si se filtra.
-// No hay una tarea programada: se renuevan los códigos de días anteriores justo antes de
-// mostrarlos (listarGrupos) y antes de buscar un código para unirse (unirseGrupo).
-// Así un código de ayer nunca funciona, aunque el servidor haya estado apagado a medianoche.
 export async function renovarCodigosVencidos(): Promise<void> {
     const vencidos = await pool.query<{ id: number }>(
         'SELECT id FROM grupos WHERE codigo_generado_el < $1::date',
@@ -94,9 +84,6 @@ export async function listarGrupos(usuarioId: number): Promise<GrupoDelUsuario[]
     return result.rows;
 }
 
-// El código de acceso lo genera el servidor (no el cliente) y se garantiza que sea único:
-// si choca con uno existente se genera otro, y si siguen chocando se alarga (ver codigoGrupo.helper.ts).
-// Quien crea el grupo queda como su administrador.
 export async function crearGrupo(nombre: string, usuarioId: number): Promise<GrupoDelUsuario> {
     const client = await pool.connect();
 
@@ -126,7 +113,6 @@ export async function crearGrupo(nombre: string, usuarioId: number): Promise<Gru
             } catch (error) {
                 await client.query('ROLLBACK');
 
-                // Código repetido: se intenta con otro
                 if (esViolacionUnica(error, CONSTRAINT_CODIGO)) continue;
 
                 throw error;
@@ -140,7 +126,6 @@ export async function crearGrupo(nombre: string, usuarioId: number): Promise<Gru
 }
 
 export async function unirseGrupo(codigoAcceso: string, usuarioId: number): Promise<GrupoDelUsuario> {
-    // Si el código es de un día anterior, aquí se reemplaza y la búsqueda de abajo ya no lo encuentra
     await renovarCodigosVencidos();
 
     const grupoResult = await pool.query<Pick<Grupo, 'id'>>(
@@ -184,17 +169,13 @@ export async function renombrarGrupo(grupoId: number, nombre: string, actorId: n
     return obtenerGrupoDelUsuario(grupoId, actorId);
 }
 
-// Se borran en cascada sus integrantes, reuniones y formularios
 export async function eliminarGrupo(grupoId: number, actorId: number): Promise<void> {
-    // Los correos de los integrantes se leen antes de borrar; después ya no existen
     const para = await correosDelGrupo(grupoId, actorId);
     const result = await pool.query<{ nombre: string }>('DELETE FROM grupos WHERE id = $1 RETURNING nombre', [grupoId]);
 
     if (result.rows[0]) notificarGrupoEliminado(result.rows[0].nombre, para, actorId);
 }
 
-// Saca al usuario del grupo y borra sus confirmaciones de asistencia a las reuniones de ese grupo.
-// Nunca saca al administrador. Devuelve false si no había nada que quitar.
 async function sacarDelGrupo(grupoId: number, usuarioId: number): Promise<boolean> {
     const result = await pool.query(
         `WITH quitado AS (
@@ -213,7 +194,6 @@ async function sacarDelGrupo(grupoId: number, usuarioId: number): Promise<boolea
     return (result.rowCount ?? 0) > 0;
 }
 
-// El administrador no puede salir: el grupo quedaría sin nadie que lo gestione (debe eliminarlo)
 export async function salirDelGrupo(grupoId: number, rolEnGrupo: RolGrupo, usuarioId: number): Promise<void> {
     if (rolEnGrupo.toLowerCase() === 'administrador') {
         throw new ErrorServicio(400, 'Eres el administrador del grupo, no puedes salir. Si ya no se usará, elimina el grupo.');
@@ -237,8 +217,6 @@ export async function quitarIntegrante(grupoId: number, usuarioId: number, actor
     return obtenerGrupoDelUsuario(grupoId, actorId);
 }
 
-// Regeneración manual del administrador: el código anterior deja de funcionar de inmediato.
-// El nuevo código dura hasta el final del día, igual que el automático.
 export async function regenerarCodigo(grupoId: number, actorId: number): Promise<GrupoDelUsuario> {
     await asignarCodigoNuevo(grupoId, true);
     return obtenerGrupoDelUsuario(grupoId, actorId);
@@ -257,7 +235,6 @@ export async function listarIntegrantes(grupoId: number): Promise<Integrante[]> 
     return result.rows;
 }
 
-// Nunca cambia el rol del administrador
 export async function actualizarRolIntegrante(grupoId: number, usuarioId: number, rol: RolGrupo, actorId: number) {
     const result = await pool.query<{ id: number; rol: RolGrupo }>(
         `UPDATE usuarios_grupos

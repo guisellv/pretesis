@@ -4,9 +4,6 @@ import { AuthenticatedRequest } from '../middleware';
 import * as asistenciasService from '../services/asistencias.service';
 import { ConfirmarAsistenciaDatos } from '../validations';
 
-// requireMiembro ya verificó que el usuario pertenece al grupo de la reunión (ver routes/reuniones.routes.ts).
-// La lógica está en src/services/asistencias.service.ts
-
 export async function obtenerAsistencia(req: AuthenticatedRequest, res: Response): Promise<any> {
     try {
         const integrantes = await asistenciasService.asistenciaDeReunion(Number(req.params.id), req.grupo!.id);

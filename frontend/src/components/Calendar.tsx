@@ -50,12 +50,10 @@ type CalendarProps = {
     onSeleccionar: (reunion: ReunionConGrupo) => void;
 };
 
-// Vista mensual de las reuniones. Al hacer clic en una se abre su detalle.
 export function Calendar({ reuniones, onSeleccionar }: CalendarProps) {
     const [fechaActual, setFechaActual] = useState(new Date());
     const ahora = Date.now();
 
-    // Las reuniones no tienen hora de término: el evento empieza y termina en la misma hora
     const eventos: CalendarEvent[] = reuniones.map((reunion) => {
         const inicio = new Date(reunion.fecha_inicio);
         return { ...reunion, title: reunion.titulo, start: inicio, end: inicio };
@@ -76,7 +74,6 @@ export function Calendar({ reuniones, onSeleccionar }: CalendarProps) {
                 onView={() => undefined}
                 components={{ toolbar: CalendarToolbar }}
                 tooltipAccessor={(evento) => `${evento.titulo} · ${evento.grupo_nombre}`}
-                // Las reuniones que ya pasaron se pintan de otro color (ver .rbc-event.is-past en panel.css)
                 eventPropGetter={(evento) => ({ className: evento.start.getTime() < ahora ? 'is-past' : undefined })}
                 onNavigate={(nuevaFecha) => setFechaActual(nuevaFecha)}
                 onSelectEvent={(evento) => onSeleccionar(evento)}

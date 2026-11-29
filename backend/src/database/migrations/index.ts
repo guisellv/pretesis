@@ -12,8 +12,6 @@ import { migracion as m010 } from './010_crear_asistencias';
 import { migracion as m011 } from './011_quitar_fecha_fin_reuniones';
 import { migracion as m012 } from './012_codigo_diario_grupos';
 
-// Orden en que se aplican. Para un cambio nuevo en la base: crear 011_... y agregarlo al final.
-// Nunca modificar una migración que ya se aplicó; siempre crear una nueva.
 export const migraciones: Migracion[] = [m001, m002, m003, m004, m005, m006, m007, m008, m009, m010, m011, m012];
 
 export type { Migracion };

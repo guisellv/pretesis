@@ -24,8 +24,8 @@ export type ModoReunion = 'ver' | 'editar' | 'crear';
 
 type ReunionModalProps = {
     modo: ModoReunion;
-    reunion: ReunionConGrupo | null; // null al crear
-    grupoNueva: Grupo | null; // grupo donde se crea la reunión (solo al crear)
+    reunion: ReunionConGrupo | null;
+    grupoNueva: Grupo | null;
     usuarioId: number;
     onGuardada: (reunion: ReunionConGrupo) => void;
     onEliminada: (id: number) => void;
@@ -39,8 +39,8 @@ type FormularioReunion = {
     fecha: string;
     hora: string;
     modalidad: Modalidad | '';
-    plataforma: string; // una de PLATAFORMAS o 'Otra'
-    plataformaOtra: string; // nombre escrito a mano cuando plataforma es 'Otra'
+    plataforma: string;
+    plataformaOtra: string;
     enlace: string;
     direccion: string;
 };
@@ -111,7 +111,6 @@ export function ReunionModal({
     const grupoId = reunion?.grupo_id ?? grupoNueva?.id ?? null;
     const nombreGrupo = reunion?.grupo_nombre ?? grupoNueva?.nombre ?? '';
     const [error, setError] = useState('');
-    // Reuniones con las que choca el horario; si hay, se pide confirmar antes de guardar
     const [choques, setChoques] = useState<ChoqueReunion[]>([]);
     const [guardando, setGuardando] = useState(false);
     const [confirmandoEliminar, setConfirmandoEliminar] = useState(false);
@@ -127,8 +126,8 @@ export function ReunionModal({
 
     const esAdministrador = modo === 'crear' || esRolAdministrador(reunion?.rol);
     const esSecretaria = reunion?.rol?.toLowerCase() === 'secretaria';
-    const soloLectura = modo === 'ver' || !esAdministrador;
-    // Administrador y secretaria crean/modifican el formulario; los integrantes solo lo leen
+    const yaPaso = Boolean(reunion && new Date(reunion.fecha_inicio).getTime() < Date.now());
+    const soloLectura = modo === 'ver' || !esAdministrador || yaPaso;
     const puedeEditarActa = Boolean(reunion && (esRolAdministrador(reunion.rol) || esSecretaria));
 
     useEffect(() => {
@@ -137,7 +136,6 @@ export function ReunionModal({
         reunionAbiertaId.current = reunion.id;
         obtenerFormularioActa(reunion.id)
             .then(({ formulario: actaGuardada, historial }) => {
-                // Evita mostrar el formulario de otra reunión si el usuario cambió rápido
                 if (reunionAbiertaId.current !== reunion.id) return;
                 setActa(actaGuardada);
                 setHistorialActa(historial);
@@ -159,7 +157,6 @@ export function ReunionModal({
     };
 
     const restaurarVersion = (version: CambioFormulario) => {
-        // Copia el texto antiguo al editor; se guarda recién al presionar "Guardar formulario"
         setContenidoActa(version.contenido);
         setVersionViendo(null);
         setErrorActa('');
@@ -192,7 +189,7 @@ export function ReunionModal({
         const valorLimpio = valor.replace(/\D/g, '').slice(0, 2);
         const nuevasPartes = { ...partesHora, [parte]: valorLimpio };
         setPartesHora(nuevasPartes);
-        setChoques([]); // el aviso de choque era para el horario anterior
+        setChoques([]);
         setFormulario((actual) => ({
             ...actual,
             hora: nuevasPartes.hora && nuevasPartes.minuto
@@ -229,7 +226,6 @@ export function ReunionModal({
             return;
         }
 
-        // Al editar, una reunión que ya pasó se puede corregir mientras no se cambie su fecha u hora
         const fechaOriginal = reunion ? fechaHoraParaFormulario(new Date(reunion.fecha_inicio)) : null;
         const cambioFecha = !fechaOriginal
             || fechaOriginal.fecha !== formulario.fecha
@@ -327,7 +323,6 @@ export function ReunionModal({
         }
     };
 
-    // ---------- Vista del formulario (acta) de la reunión ----------
     if (vistaFormulario && reunion) {
         return (
             <Modal
@@ -418,7 +413,6 @@ export function ReunionModal({
         );
     }
 
-    // ---------- Datos de la reunión ----------
     const titulo = modo === 'crear'
         ? 'Crear reunión'
         : soloLectura ? 'Detalle de la reunión' : 'Modificar reunión';
@@ -435,7 +429,7 @@ export function ReunionModal({
         </>
     ) : (
         <>
-            {reunion && esAdministrador && modo === 'editar' && (
+            {reunion && esAdministrador && modo === 'editar' && !yaPaso && (
                 <button type="button" className="danger-button" onClick={() => setConfirmandoEliminar(true)}>
                     Eliminar
                 </button>
@@ -466,6 +460,12 @@ export function ReunionModal({
             onCerrar={onCerrar}
             acciones={acciones}
         >
+            {yaPaso && esAdministrador && (
+                <p className="meeting-closed-note">
+                    Esta reunión ya pasó: sus datos ya no se pueden modificar ni eliminar. Solo puedes editar su formulario.
+                </p>
+            )}
+
             <label>
                 Título
                 <input
@@ -498,7 +498,7 @@ export function ReunionModal({
                         disabled={soloLectura}
                         onChange={(evento) => {
                             setFormulario({ ...formulario, fecha: evento.target.value });
-                            setChoques([]); // el aviso de choque era para la fecha anterior
+                            setChoques([]);
                         }}
                     />
                 </label>

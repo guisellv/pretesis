@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { correoSchema, textoObligatorio } from './comun.validation';
 
-// bcrypt solo considera los primeros 72 bytes de la contraseña
 export const claveNuevaSchema = z
     .string({ error: 'La contraseña es obligatoria' })
     .min(6, 'La contraseña debe tener al menos 6 caracteres')

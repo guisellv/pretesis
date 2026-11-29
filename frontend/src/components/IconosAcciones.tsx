@@ -1,8 +1,3 @@
-// Íconos de los botones Ver / Modificar / Eliminar de las tablas (Grupos, Reuniones y Usuarios).
-// Usan currentColor para tomar el color del botón (gris, oscuro al pasar el mouse, rojo en Eliminar).
-// El viewBox del ojo y del lápiz está recortado alrededor del dibujo para que se vean del mismo
-// tamaño y grosor de línea que el basurero.
-
 const TAMANO = 18;
 
 export function IconoVer() {

@@ -1,7 +1,5 @@
 import { Migracion } from './tipos';
 
-// Confirmación de asistencia: cada integrante indica si asistirá o no a una reunión.
-// Si no hay fila, el integrante todavía no responde.
 export const migracion: Migracion = {
     nombre: '010_crear_asistencias',
     up: `

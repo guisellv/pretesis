@@ -13,7 +13,6 @@ export const crearUsuarioSchema = z.object({
     rol: rolSchema.default('usuario'),
 });
 
-// La contraseña es opcional al modificar: si llega vacía se mantiene la actual
 export const actualizarUsuarioSchema = z.object({
     nombre: nombreSchema,
     correo: correoSchema,

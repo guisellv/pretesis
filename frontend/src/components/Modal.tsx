@@ -9,7 +9,6 @@ type ModalProps = {
     children: ReactNode;
 };
 
-// Ventana emergente con encabezado (título y ×), contenido con scroll y fila de botones abajo
 export function Modal({ titulo, subtitulo, onCerrar, acciones, ancho = 'normal', children }: ModalProps) {
     return (
         <div className="modal-overlay">
@@ -41,7 +40,6 @@ type ConfirmModalProps = {
     onCerrar: () => void;
 };
 
-// Confirmación antes de una acción que no se puede deshacer (eliminar, salir de un grupo)
 export function ConfirmModal({
     titulo,
     mensaje,

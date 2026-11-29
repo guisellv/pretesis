@@ -50,7 +50,6 @@ jobs:
           cd backend
           setsid pm2 restart backend --update-env || setsid pm2 start dist/index.js --name "backend"
 
-      # Se borra y se vuelve a crear para que PM2 tome siempre la carpeta y el puerto actuales
       - name: Reiniciar Frontend con PM2
         run: |
           source ~/.nvm/nvm.sh

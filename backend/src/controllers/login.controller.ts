@@ -3,9 +3,6 @@ import { responderError } from '../helpers/errorServicio.helper';
 import * as loginService from '../services/login.service';
 import { LoginDatos, RegistroDatos, RestablecerClaveDatos, SolicitarRecuperacionDatos } from '../validations';
 
-// Los datos que llegan ya están validados por src/validations/auth.validation.ts.
-// La lógica está en src/services/login.service.ts
-
 export async function registrarUsuario(req: Request, res: Response): Promise<any> {
     try {
         const usuario = await loginService.registrarUsuario(req.body as RegistroDatos);
@@ -20,7 +17,6 @@ export async function solicitarRecuperacion(req: Request, res: Response): Promis
         const { correo } = req.body as SolicitarRecuperacionDatos;
         await loginService.solicitarRecuperacion(correo);
 
-        // Se responde igual exista o no el correo, para no revelar qué cuentas existen.
         return res.status(200).json({
             mensaje: 'Si el correo está registrado, te enviamos un código para recuperar la contraseña'
         });

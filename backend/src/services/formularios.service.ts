@@ -37,8 +37,6 @@ export async function obtenerFormulario(reunionId: number): Promise<FormularioCo
     };
 }
 
-// El formulario y su registro en el historial se guardan juntos (transacción) o ninguno.
-// Si el contenido no cambió, no se guarda ni se registra en el historial.
 export async function guardarFormulario(reunionId: number, usuarioId: number, contenido: string): Promise<FormularioConHistorial> {
     const client = await pool.connect();
     let existia: boolean;

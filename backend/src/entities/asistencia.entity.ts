@@ -1,4 +1,3 @@
-// Tabla: asistencias (confirmación de asistencia de un integrante a una reunión)
 export const ESTADOS_ASISTENCIA = ['asistire', 'no_asistire'] as const;
 
 export type EstadoAsistencia = (typeof ESTADOS_ASISTENCIA)[number];

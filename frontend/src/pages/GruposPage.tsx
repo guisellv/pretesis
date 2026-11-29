@@ -24,7 +24,7 @@ type GruposPageProps = {
     usuarioId: number | null;
     onAgregado: (grupo: Grupo) => void;
     onActualizado: (grupo: Grupo) => void;
-    onEliminado: (grupoId: number) => void; // también al salir del grupo
+    onEliminado: (grupoId: number) => void;
 };
 
 type Dialogo =
@@ -41,12 +41,11 @@ const filtrosIniciales = { busqueda: '', rol: 'todos' as FiltroRol };
 
 export default function GruposPage({ grupos, usuarioId, onAgregado, onActualizado, onEliminado }: GruposPageProps) {
     const [dialogo, setDialogo] = useState<Dialogo | null>(null);
-    const [texto, setTexto] = useState(''); // nombre del grupo o código, según el diálogo
+    const [texto, setTexto] = useState('');
     const [error, setError] = useState('');
     const [procesando, setProcesando] = useState(false);
     const [filtros, setFiltros] = useState(filtrosIniciales);
 
-    // El número (#) se asigna antes de filtrar, así un grupo mantiene su número al buscar
     const numerados = grupos.map((grupo, indice) => ({ grupo, numero: indice + 1 }));
     const filtrados = numerados.filter(({ grupo }) => (
         coincideBusqueda(filtros.busqueda, grupo.nombre)
@@ -357,8 +356,6 @@ type DetalleGrupoProps = {
     onCerrar: () => void;
 };
 
-// Detalle del grupo: datos, código e integrantes.
-// El administrador puede regenerar el código, cambiar el rol de los integrantes y quitarlos del grupo.
 function DetalleGrupo({ grupo: grupoInicial, usuarioId, onActualizado, onCerrar }: DetalleGrupoProps) {
     const [grupo, setGrupo] = useState(grupoInicial);
     const [integrantes, setIntegrantes] = useState<Integrante[]>([]);

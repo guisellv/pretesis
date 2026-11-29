@@ -2,8 +2,6 @@ import { NextFunction, Response } from 'express';
 import { pool } from '../config/database';
 import { AuthenticatedRequest } from './auth.middleware';
 
-// Solo el administrador del sistema (users.rol = 'admin'). Se usa en /api/usuarios (gestión de usuarios).
-// Es distinto del administrador de un grupo, que solo manda dentro de su grupo.
 export async function requireAdminSistema(
     req: AuthenticatedRequest,
     res: Response,

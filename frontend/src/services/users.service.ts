@@ -20,10 +20,9 @@ export type DatosUsuario = {
     nombre: string;
     correo: string;
     rol: RolSistema;
-    clave: string; // al modificar, vacía = mantener la actual
+    clave: string;
 };
 
-// Datos del usuario con sesión iniciada
 export async function obtenerUsuarioActual() {
     const { data } = await api.get<{ usuario: UsuarioSistema }>('/usuarios/yo');
     return data.usuario;

@@ -15,7 +15,6 @@ import {
 
 const router = Router();
 
-// Rutas públicas (sin requireAuth)
 router.post('/registro', validar({ body: registroSchema }), registrarUsuario);
 router.post('/login', validar({ body: loginSchema }), iniciarSesion);
 router.post('/recuperar', validar({ body: solicitarRecuperacionSchema }), solicitarRecuperacion);

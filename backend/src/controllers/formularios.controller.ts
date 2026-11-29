@@ -4,11 +4,6 @@ import { AuthenticatedRequest } from '../middleware';
 import * as formulariosService from '../services/formularios.service';
 import { GuardarFormularioDatos } from '../validations';
 
-// Los permisos se validan antes de llegar aquí (ver routes/reuniones.routes.ts):
-// - requireMiembro: cualquier integrante del grupo puede leer el formulario
-// - requireEditorFormulario: solo administrador o secretaria pueden guardarlo
-// El contenido ya viene validado por src/validations/formulario.validation.ts.
-// La lógica está en src/services/formularios.service.ts
 
 export async function obtenerFormulario(req: AuthenticatedRequest, res: Response): Promise<any> {
     try {

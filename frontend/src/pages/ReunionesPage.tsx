@@ -12,7 +12,7 @@ type ReunionesPageProps = {
     grupos: Grupo[];
     grupoSeleccionado: Grupo | null;
     onSeleccionarGrupo: (grupoId: number) => void;
-    reuniones: ReunionConGrupo[]; // de todos los grupos; aquí se filtran por el grupo elegido
+    reuniones: ReunionConGrupo[];
     errorCarga: string;
     usuarioId: number;
     onIrAGrupos: () => void;
@@ -59,7 +59,6 @@ export default function ReunionesPage({
     const esAdmin = esRolAdministrador(grupoSeleccionado?.rol);
     const ahora = Date.now();
 
-    // El número (#) se asigna antes de filtrar, así una reunión mantiene su número al buscar
     const reunionesDelGrupo = grupoSeleccionado
         ? reuniones
             .filter((reunion) => reunion.grupo_id === grupoSeleccionado.id)
@@ -268,7 +267,7 @@ export default function ReunionesPage({
                                                 <button type="button" className="link-button is-icon" title="Ver" aria-label="Ver" onClick={() => onAbrir(reunion, 'ver')}>
                                                     <IconoVer />
                                                 </button>
-                                                {esAdmin && (
+                                                {esAdmin && !yaPaso && (
                                                     <>
                                                         <button type="button" className="link-button is-icon" title="Modificar" aria-label="Modificar" onClick={() => onAbrir(reunion, 'editar')}>
                                                             <IconoModificar />

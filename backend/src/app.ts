@@ -24,8 +24,6 @@ app.use('/api/grupos', gruposRoutes);
 app.use('/api/reuniones', reunionesRoutes);
 app.use('/api/usuarios', usuariosRoutes);
 
-// En Docker el mismo servidor entrega el frontend compilado.
-// Cualquier ruta que no sea /api devuelve index.html para que funcione el router de React.
 if (FRONTEND_DIR) {
     app.use(express.static(FRONTEND_DIR));
 

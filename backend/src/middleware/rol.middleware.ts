@@ -5,11 +5,6 @@ import { AuthenticatedRequest } from './auth.middleware';
 
 type Fallo = { status: number; error: string };
 
-// Averigua de qué grupo se trata la petición, en este orden:
-// 1. params.grupoId (integrantes)
-// 2. params.id: se busca el grupo de esa reunión (editar/eliminar reunión, formulario).
-//    Va antes que body/query para que nadie pueda mandar el grupo_id de otro grupo y editar una reunión ajena.
-// 3. body.grupo_id (crear reunión) o query.grupo_id (listar reuniones)
 async function resolverGrupoId(req: AuthenticatedRequest): Promise<number | Fallo> {
     if (req.params?.grupoId) return Number(req.params.grupoId);
 
@@ -32,10 +27,7 @@ async function resolverGrupoId(req: AuthenticatedRequest): Promise<number | Fall
     return { status: 400, error: 'No se pudo determinar el grupo' };
 }
 
-// Crea un middleware que deja pasar solo a los integrantes del grupo con alguno de los roles indicados.
-// Con roles = null basta con pertenecer al grupo. Deja en req.grupo el id y el rol del usuario.
 export function requireRol(roles: RolGrupo[] | null, mensaje: string) {
-    // Los roles vienen de constantes del código (no del cliente), por eso se pueden poner en el SQL
     const filtroRol = roles
         ? ` AND LOWER(rol) IN (${roles.map((rol) => `'${rol.toLowerCase()}'`).join(', ')})`
         : '';
@@ -76,10 +68,8 @@ export function requireRol(roles: RolGrupo[] | null, mensaje: string) {
     };
 }
 
-// Cualquier integrante del grupo (para ver reuniones, integrantes y formularios)
 export const requireMiembro = requireRol(null, 'No perteneces a este grupo');
 
-// Administrador o secretaria (para crear y modificar el formulario/acta de una reunión)
 export const requireEditorFormulario = requireRol(
     ['Administrador', 'Secretaria'],
     'Solo el administrador o la secretaria pueden modificar el formulario'

@@ -3,7 +3,6 @@ import { SMTP_CONFIGURADO, SMTP_FROM, SMTP_HOST, SMTP_PASS, SMTP_PORT, SMTP_USER
 
 let transporte: Transporter | null = null;
 
-// Se crea una sola vez y se reutiliza en todos los envíos
 function obtenerTransporte(): Transporter {
     if (!transporte) {
         transporte = nodemailer.createTransport({
@@ -27,13 +26,11 @@ type Correo = {
     html: string;
 };
 
-// Envía un correo. Con varios destinatarios se usa copia oculta (CCO) para que nadie vea los correos de los demás.
 export async function enviarCorreo({ para, asunto, texto, html }: Correo): Promise<void> {
     const destinatarios = [...new Set(para.filter(Boolean))];
     if (destinatarios.length === 0) return;
 
     if (!SMTP_CONFIGURADO) {
-        // Modo desarrollo: sin SMTP configurado, el correo se muestra en la consola del backend.
         console.log(`[Correo] Para: ${destinatarios.join(', ')}\nAsunto: ${asunto}\n${texto}\n`);
         return;
     }
