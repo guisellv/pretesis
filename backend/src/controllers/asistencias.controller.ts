@@ -22,6 +22,7 @@ export async function confirmarAsistencia(req: AuthenticatedRequest, res: Respon
         const integrantes = await asistenciasService.confirmarAsistencia(
             Number(req.params.id),
             req.grupo!.id,
+            req.grupo!.rol,
             req.user!.id,
             estado
         );

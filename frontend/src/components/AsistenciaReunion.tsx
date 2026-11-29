@@ -6,7 +6,7 @@ import {
     type EstadoAsistencia,
     type ReunionConGrupo,
 } from '../services/meetings.service';
-import { mensajeError } from '../helpers/formato';
+import { esRolAdministrador, mensajeError } from '../helpers/formato';
 
 type AsistenciaReunionProps = {
     reunion: ReunionConGrupo;
@@ -26,6 +26,8 @@ export function AsistenciaReunion({ reunion, onCambio }: AsistenciaReunionProps)
     const [verLista, setVerLista] = useState(false);
     const [error, setError] = useState('');
     const yaComenzo = new Date(reunion.fecha_inicio).getTime() < Date.now();
+    // El administrador del grupo es quien crea las reuniones: ya cuenta como que asistirá y no confirma
+    const organiza = esRolAdministrador(reunion.rol);
 
     useEffect(() => {
         let cancelado = false;
@@ -76,7 +78,11 @@ export function AsistenciaReunion({ reunion, onCambio }: AsistenciaReunionProps)
                 )}
             </div>
 
-            {yaComenzo ? (
+            {organiza ? (
+                <p className="attendance-note">
+                    Organizas esta reunión, así que tu asistencia ya está confirmada.
+                </p>
+            ) : yaComenzo ? (
                 <p className="attendance-note">
                     La reunión ya comenzó, la asistencia no se puede cambiar.
                     {' '}Tu respuesta: <strong>{miEstado === 'asistire' ? 'Asistiré' : miEstado === 'no_asistire' ? 'No asistiré' : 'Sin responder'}</strong>

@@ -52,11 +52,15 @@ export async function listarMisReuniones(usuarioId: number): Promise<ReunionDelU
     const result = await pool.query<ReunionDelUsuario>(
         `SELECT ${COLUMNAS_REUNION.split(', ').map((columna) => `r.${columna}`).join(', ')},
                 g.nombre AS grupo_nombre, ug.rol,
-                (SELECT a.estado FROM asistencias a
-                 WHERE a.reunion_id = r.id AND a.usuario_id = $1) AS mi_asistencia,
-                (SELECT COUNT(*)::int FROM asistencias a
-                 INNER JOIN usuarios_grupos m ON m.usuario_id = a.usuario_id AND m.grupo_id = r.grupo_id
-                 WHERE a.reunion_id = r.id AND a.estado = 'asistire') AS confirmados
+                -- El administrador organiza las reuniones de su grupo: siempre cuenta como que asistirá
+                CASE WHEN LOWER(ug.rol) = 'administrador' THEN 'asistire'
+                     ELSE (SELECT a.estado FROM asistencias a
+                           WHERE a.reunion_id = r.id AND a.usuario_id = $1)
+                END AS mi_asistencia,
+                (SELECT COUNT(*)::int FROM usuarios_grupos m
+                 LEFT JOIN asistencias a ON a.reunion_id = r.id AND a.usuario_id = m.usuario_id
+                 WHERE m.grupo_id = r.grupo_id
+                   AND (LOWER(m.rol) = 'administrador' OR a.estado = 'asistire')) AS confirmados
          FROM reuniones r
          INNER JOIN grupos g ON g.id = r.grupo_id
          INNER JOIN usuarios_grupos ug ON ug.grupo_id = r.grupo_id
