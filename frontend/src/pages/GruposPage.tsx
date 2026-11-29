@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IconoEliminar, IconoModificar, IconoVer } from '../components/IconosAcciones';
 import {
     actualizarGrupo,
     actualizarRolIntegrante,
@@ -214,16 +215,16 @@ export default function GruposPage({ grupos, usuarioId, onAgregado, onActualizad
                                     <td className="col-num">{grupo.cantidad_integrantes}</td>
                                     <td className="col-actions">
                                         <div className="row-actions">
-                                            <button type="button" className="link-button" onClick={() => abrir({ tipo: 'ver', grupo })}>
-                                                Ver
+                                            <button type="button" className="link-button is-icon" title="Ver" aria-label="Ver" onClick={() => abrir({ tipo: 'ver', grupo })}>
+                                                <IconoVer />
                                             </button>
                                             {esAdmin ? (
                                                 <>
-                                                    <button type="button" className="link-button" onClick={() => abrir({ tipo: 'modificar', grupo })}>
-                                                        Modificar
+                                                    <button type="button" className="link-button is-icon" title="Modificar" aria-label="Modificar" onClick={() => abrir({ tipo: 'modificar', grupo })}>
+                                                        <IconoModificar />
                                                     </button>
-                                                    <button type="button" className="link-button is-danger" onClick={() => abrir({ tipo: 'eliminar', grupo })}>
-                                                        Eliminar
+                                                    <button type="button" className="link-button is-icon is-danger" title="Eliminar" aria-label="Eliminar" onClick={() => abrir({ tipo: 'eliminar', grupo })}>
+                                                        <IconoEliminar />
                                                     </button>
                                                 </>
                                             ) : (

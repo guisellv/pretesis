@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IconoEliminar, IconoModificar, IconoVer } from '../components/IconosAcciones';
 import {
     actualizarUsuario,
     crearUsuario,
@@ -201,19 +202,21 @@ export default function UsuariosPage({ usuarioActualId }: UsuariosPageProps) {
                                 <td>{fechaCorta(usuario.creado_en)}</td>
                                 <td className="col-actions">
                                     <div className="row-actions">
-                                        <button type="button" className="link-button" onClick={() => abrir({ tipo: 'ver', usuario })}>
-                                            Ver
+                                        <button type="button" className="link-button is-icon" title="Ver" aria-label="Ver" onClick={() => abrir({ tipo: 'ver', usuario })}>
+                                            <IconoVer />
                                         </button>
-                                        <button type="button" className="link-button" onClick={() => abrir({ tipo: 'modificar', usuario })}>
-                                            Modificar
+                                        <button type="button" className="link-button is-icon" title="Modificar" aria-label="Modificar" onClick={() => abrir({ tipo: 'modificar', usuario })}>
+                                            <IconoModificar />
                                         </button>
                                         {usuario.id !== usuarioActualId && (
                                             <button
                                                 type="button"
-                                                className="link-button is-danger"
+                                                className="link-button is-icon is-danger"
+                                                title="Eliminar"
+                                                aria-label="Eliminar"
                                                 onClick={() => abrir({ tipo: 'eliminar', usuario })}
                                             >
-                                                Eliminar
+                                                <IconoEliminar />
                                             </button>
                                         )}
                                     </div>
