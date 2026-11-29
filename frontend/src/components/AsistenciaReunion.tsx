@@ -19,8 +19,6 @@ export const TEXTO_ASISTENCIA: Record<EstadoAsistencia | 'pendiente', string> = 
     pendiente: 'Sin responder',
 };
 
-// Confirmación de asistencia dentro del detalle de una reunión: el usuario responde
-// y ve cuántos (y quiénes) del grupo asistirán.
 export function AsistenciaReunion({ reunion, onCambio }: AsistenciaReunionProps) {
     const [integrantes, setIntegrantes] = useState<AsistenciaIntegrante[] | null>(null);
     const [miEstado, setMiEstado] = useState<EstadoAsistencia | null>(reunion.mi_asistencia);
