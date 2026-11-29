@@ -103,7 +103,6 @@ function filasReunion(reunion: Reunion): Fila[] {
     const filas: Fila[] = [
         ['Título', reunion.titulo],
         ['Fecha', formatoFecha(reunion.fecha_inicio)],
-        ['Termina', formatoFecha(reunion.fecha_fin)],
         ['Modalidad', reunion.modalidad === 'online' ? 'Online' : 'Presencial'],
     ];
 
@@ -127,8 +126,6 @@ function cambiosReunion(anterior: Reunion, nueva: Reunion): string[] {
     if (anterior.titulo !== nueva.titulo) cambios.push(`el título (antes: "${anterior.titulo}")`);
     if (new Date(anterior.fecha_inicio).getTime() !== new Date(nueva.fecha_inicio).getTime()) {
         cambios.push(`la fecha (antes: ${formatoFecha(anterior.fecha_inicio)})`);
-    } else if (new Date(anterior.fecha_fin).getTime() !== new Date(nueva.fecha_fin).getTime()) {
-        cambios.push('la hora de término');
     }
     if (anterior.modalidad !== nueva.modalidad) cambios.push('la modalidad');
     else if (lugar(anterior) !== lugar(nueva) || (anterior.enlace ?? '') !== (nueva.enlace ?? '')) {

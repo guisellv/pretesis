@@ -5,29 +5,29 @@ import { esFechaPasada } from '../helpers/fecha.helper';
 import { notificarReunionCreada, notificarReunionEliminada, notificarReunionModificada } from '../helpers/notificaciones.helper';
 import { ActualizarReunionDatos, CrearReunionDatos } from '../validations';
 
-const COLUMNAS_REUNION = 'id, grupo_id, titulo, descripcion, fecha_inicio, fecha_fin, modalidad, plataforma, enlace, direccion';
+const COLUMNAS_REUNION = 'id, grupo_id, titulo, descripcion, fecha_inicio, modalidad, plataforma, enlace, direccion';
 
 type ReunionDelUsuario = Reunion & { grupo_nombre: string; rol: string; mi_asistencia: string | null; confirmados: number };
 
-// Reuniones del mismo grupo cuyo horario se cruza con [inicio, fin)
-async function buscarChoques(grupoId: number, inicio: string, fin: string, excluirId: number | null) {
-    const result = await pool.query<Pick<Reunion, 'id' | 'titulo' | 'fecha_inicio' | 'fecha_fin'>>(
-        `SELECT id, titulo, fecha_inicio, fecha_fin
+// Reuniones del mismo grupo que empiezan a menos de 1 hora (antes o después) de `inicio`
+async function buscarChoques(grupoId: number, inicio: string, excluirId: number | null) {
+    const result = await pool.query<Pick<Reunion, 'id' | 'titulo' | 'fecha_inicio'>>(
+        `SELECT id, titulo, fecha_inicio
          FROM reuniones
          WHERE grupo_id = $1
-           AND ($4::int IS NULL OR id <> $4)
-           AND fecha_inicio < $3::timestamp
-           AND fecha_fin > $2::timestamp
+           AND ($3::int IS NULL OR id <> $3)
+           AND fecha_inicio > $2::timestamp - INTERVAL '1 hour'
+           AND fecha_inicio < $2::timestamp + INTERVAL '1 hour'
          ORDER BY fecha_inicio`,
-        [grupoId, inicio, fin, excluirId]
+        [grupoId, inicio, excluirId]
     );
 
     return result.rows;
 }
 
 // Si hay choques se responde 409 con la lista, para que el frontend pregunte si se guarda igual (confirmar_choque)
-async function verificarChoques(grupoId: number, inicio: string, fin: string, excluirId: number | null): Promise<void> {
-    const choques = await buscarChoques(grupoId, inicio, fin, excluirId);
+async function verificarChoques(grupoId: number, inicio: string, excluirId: number | null): Promise<void> {
+    const choques = await buscarChoques(grupoId, inicio, excluirId);
 
     if (choques.length > 0) {
         throw new ErrorServicio(409, 'El horario choca con otra reunión del grupo', { choques });
@@ -74,15 +74,15 @@ export async function crearReunion(grupoId: number, datos: CrearReunionDatos, ac
     }
 
     if (!datos.confirmar_choque) {
-        await verificarChoques(grupoId, datos.fecha_inicio, datos.fecha_fin, null);
+        await verificarChoques(grupoId, datos.fecha_inicio, null);
     }
 
     const result = await pool.query<Reunion>(
-        `INSERT INTO reuniones (grupo_id, titulo, descripcion, fecha_inicio, fecha_fin, modalidad, plataforma, enlace, direccion)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        `INSERT INTO reuniones (grupo_id, titulo, descripcion, fecha_inicio, modalidad, plataforma, enlace, direccion)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          RETURNING ${COLUMNAS_REUNION}`,
         [
-            grupoId, datos.titulo, datos.descripcion, datos.fecha_inicio, datos.fecha_fin,
+            grupoId, datos.titulo, datos.descripcion, datos.fecha_inicio,
             datos.modalidad, datos.plataforma, datos.enlace, datos.direccion,
         ]
     );
@@ -111,18 +111,18 @@ export async function actualizarReunion(
         }
 
         if (!datos.confirmar_choque) {
-            await verificarChoques(grupoId, datos.fecha_inicio, datos.fecha_fin, reunionId);
+            await verificarChoques(grupoId, datos.fecha_inicio, reunionId);
         }
     }
 
     const result = await pool.query<Reunion>(
         `UPDATE reuniones
-         SET titulo = $1, descripcion = $2, fecha_inicio = $3, fecha_fin = $4,
-             modalidad = $5, plataforma = $6, enlace = $7, direccion = $8
-         WHERE id = $9
+         SET titulo = $1, descripcion = $2, fecha_inicio = $3,
+             modalidad = $4, plataforma = $5, enlace = $6, direccion = $7
+         WHERE id = $8
          RETURNING ${COLUMNAS_REUNION}`,
         [
-            datos.titulo, datos.descripcion, datos.fecha_inicio, datos.fecha_fin,
+            datos.titulo, datos.descripcion, datos.fecha_inicio,
             datos.modalidad, datos.plataforma, datos.enlace, datos.direccion,
             reunionId,
         ]

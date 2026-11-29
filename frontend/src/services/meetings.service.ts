@@ -6,7 +6,6 @@ export type Reunion = {
     titulo: string;
     descripcion: string;
     fecha_inicio: string;
-    fecha_fin: string;
     modalidad: Modalidad;
     plataforma: string | null; // solo online
     enlace: string | null; // solo online
@@ -24,7 +23,7 @@ export type ReunionConGrupo = Reunion & {
 };
 
 // Reunión del grupo con la que se cruza el horario (respuesta 409 del backend)
-export type ChoqueReunion = Pick<Reunion, 'id' | 'titulo' | 'fecha_inicio' | 'fecha_fin'>;
+export type ChoqueReunion = Pick<Reunion, 'id' | 'titulo' | 'fecha_inicio'>;
 
 type OpcionesGuardado = {
     // true = guardar aunque el horario choque con otra reunión
