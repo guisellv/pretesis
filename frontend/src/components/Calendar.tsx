@@ -54,12 +54,11 @@ type CalendarProps = {
 export function Calendar({ reuniones, onSeleccionar }: CalendarProps) {
     const [fechaActual, setFechaActual] = useState(new Date());
 
-    const eventos: CalendarEvent[] = reuniones.map((reunion) => ({
-        ...reunion,
-        title: reunion.titulo,
-        start: new Date(reunion.fecha_inicio),
-        end: new Date(reunion.fecha_fin),
-    }));
+    // Las reuniones no tienen hora de término: el evento empieza y termina en la misma hora
+    const eventos: CalendarEvent[] = reuniones.map((reunion) => {
+        const inicio = new Date(reunion.fecha_inicio);
+        return { ...reunion, title: reunion.titulo, start: inicio, end: inicio };
+    });
 
     return (
         <div className="calendar-frame">

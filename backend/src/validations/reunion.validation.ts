@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { MODALIDADES_REUNION } from '../entities';
-import { calcularFechaFin, esFechaValida } from '../helpers/fecha.helper';
+import { esFechaValida } from '../helpers/fecha.helper';
 import { idSchema, textoOpcional, tituloSchema } from './comun.validation';
 
 // Las fechas llegan como "YYYY-MM-DDTHH:MM" en hora local (sin zona horaria)
@@ -18,11 +18,6 @@ const camposReunion = {
     ),
     descripcion: textoOpcional(),
     fecha_inicio: fechaSchema('La fecha de inicio'),
-    // El frontend envía "" cuando no se indica la hora de término; en ese caso dura 1 hora
-    fecha_fin: z.preprocess(
-        (valor) => (valor === '' || valor === null ? undefined : valor),
-        fechaSchema('La hora de término').optional()
-    ),
     modalidad: z.preprocess(
         (valor) => (typeof valor === 'string' ? valor.trim().toLowerCase() : valor),
         z.enum(MODALIDADES_REUNION, { error: 'Selecciona si la reunión es online o presencial' })
@@ -47,10 +42,6 @@ function enlaceValido(enlace: string): boolean {
 
 // Reglas que dependen de más de un campo
 function validarReglas(datos: CamposReunion, ctx: z.RefinementCtx) {
-    if (datos.fecha_fin && datos.fecha_fin <= datos.fecha_inicio) {
-        ctx.addIssue({ code: 'custom', path: ['fecha_fin'], message: 'La hora de término debe ser posterior a la de inicio' });
-    }
-
     if (datos.modalidad === 'online') {
         if (!datos.plataforma || !datos.enlace) {
             ctx.addIssue({ code: 'custom', path: ['enlace'], message: 'Para una reunión online indica la plataforma y el enlace' });
@@ -68,13 +59,12 @@ function validarReglas(datos: CamposReunion, ctx: z.RefinementCtx) {
     }
 }
 
-// Deja solo los datos que corresponden a la modalidad y completa la fecha de término (1 hora por defecto)
+// Deja solo los datos que corresponden a la modalidad
 function normalizar<T extends CamposReunion>(datos: T) {
     const online = datos.modalidad === 'online';
 
     return {
         ...datos,
-        fecha_fin: calcularFechaFin(datos.fecha_inicio, datos.fecha_fin),
         plataforma: online ? datos.plataforma : null,
         enlace: online ? datos.enlace : null,
         direccion: online ? null : datos.direccion,

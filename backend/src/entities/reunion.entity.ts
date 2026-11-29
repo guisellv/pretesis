@@ -9,7 +9,6 @@ export interface Reunion {
     titulo: string;
     descripcion: string;
     fecha_inicio: Date;
-    fecha_fin: Date;
     modalidad: ModalidadReunion;
     plataforma: string | null; // solo online
     enlace: string | null; // solo online

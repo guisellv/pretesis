@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-import { format } from 'date-fns/format';
 import {
     actualizarReunion,
     crearReunion,
@@ -282,7 +281,6 @@ export function ReunionModal({
                 titulo: formulario.titulo,
                 descripcion: formulario.descripcion,
                 fecha_inicio: `${formulario.fecha}T${formulario.hora}`,
-                fecha_fin: '',
                 modalidad: formulario.modalidad,
                 plataforma: esOnline ? plataforma : null,
                 enlace: esOnline ? enlace : null,
@@ -638,7 +636,7 @@ export function ReunionModal({
                             <li key={choque.id}>
                                 <strong>{choque.titulo}</strong>
                                 {' — '}
-                                {fechaLarga(choque.fecha_inicio)} a {format(new Date(choque.fecha_fin), 'HH:mm')}
+                                {fechaLarga(choque.fecha_inicio)}
                             </li>
                         ))}
                     </ul>
