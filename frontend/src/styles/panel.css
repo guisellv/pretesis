@@ -280,6 +280,16 @@
     background: var(--c-fondo-claro);
 }
 
+/* Reuniones que ya pasaron (tabla de Reuniones): fondo y texto más apagados */
+.data-table tbody tr.is-past td {
+    background: var(--c-fondo);
+    color: var(--c-gris);
+}
+
+.data-table tbody tr.is-past .cell-strong {
+    color: var(--c-gris);
+}
+
 .data-table .col-id {
     width: 3rem;
     color: var(--c-gris);
@@ -512,6 +522,19 @@
 .calendar-frame .rbc-event:hover {
     border-color: var(--c-oscuro) !important;
     background-color: var(--c-oscuro) !important;
+}
+
+/* Reuniones que ya pasaron: más claras que las próximas */
+.calendar-frame .rbc-event.is-past {
+    border-color: var(--c-rosa) !important;
+    background-color: var(--c-rosa) !important;
+    color: var(--c-gris) !important;
+}
+
+.calendar-frame .rbc-event.is-past:hover {
+    border-color: var(--c-malva) !important;
+    background-color: var(--c-malva) !important;
+    color: var(--c-oscuro) !important;
 }
 
 .calendar-frame .rbc-show-more {

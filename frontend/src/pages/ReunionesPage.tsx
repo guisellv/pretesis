@@ -229,9 +229,10 @@ export default function ReunionesPage({
                             ) : filtradas.map(({ reunion, numero }) => {
                                 const lugar = reunion.modalidad === 'online' ? reunion.plataforma : reunion.direccion;
                                 const miAsistencia = reunion.mi_asistencia ?? 'pendiente';
+                                const yaPaso = new Date(reunion.fecha_inicio).getTime() < ahora;
 
                                 return (
-                                    <tr key={reunion.id}>
+                                    <tr key={reunion.id} className={yaPaso ? 'is-past' : undefined}>
                                         <td className="col-id">{numero}</td>
                                         <td className="cell-strong">{reunion.titulo}</td>
                                         <td>
